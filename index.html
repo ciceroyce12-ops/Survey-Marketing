@@ -200,7 +200,7 @@
       margin-bottom: 6px;
     }
 
-    select, input[type="text"], input[type="url"] {
+    select, input[type="text"] {
       width: 100%;
       padding: 10px 12px;
       border: 1.5px solid #d1d5db;
@@ -311,26 +311,6 @@
       color: var(--green-dark);
     }
 
-    .webhook-box {
-      background: var(--yellow-soft);
-      border: 1.5px solid var(--yellow);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-
-    .webhook-box summary {
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--ink);
-    }
-
-    .webhook-note {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
     .actions {
       display: flex;
       gap: 12px;
@@ -397,18 +377,6 @@
       color: var(--green-dark);
       border: 1.5px solid var(--green);
     }
-
-    pre.json-out {
-      margin-top: 12px;
-      background: #111827;
-      color: #f9fafb;
-      padding: 14px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      overflow-x: auto;
-      max-height: 260px;
-      display: none;
-    }
   </style>
 </head>
 <body>
@@ -444,23 +412,6 @@
         Mohon pilih jawaban yang paling sesuai dengan pengalaman Anda mengikuti konten media sosial layanan bimbingan belajar EdTech (seperti Ruangguru, Pahamify, Quipper, atau platform sejenis).
       </p>
     </section>
-
-    <details class="webhook-box">
-      <summary>Pengaturan Webhook (Klik untuk mengatur URL tujuan pengiriman data)</summary>
-      <div style="margin-top: 10px;">
-        <label for="webhookUrl" style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:4px;">
-          Webhook URL (Discord / Slack / n8n / Make / Endpoint JSON)
-        </label>
-        <input
-          type="url"
-          id="webhookUrl"
-          placeholder="https://hooks.slack.com/services/... atau https://discord.com/api/webhooks/..."
-        />
-        <div class="webhook-note">
-          Data dikirim via <code>POST</code> (JSON). Jika URL dikosongkan atau endpoint memblokir CORS di browser, hasil JSON tetap ditampilkan agar mudah disalin atau dikirim ulang.
-        </div>
-      </div>
-    </details>
 
     <form id="surveyForm" novalidate>
       <section class="card">
@@ -508,18 +459,17 @@
 
       <div class="card">
         <div class="actions">
-          <button type="submit" class="btn-submit" id="submitBtn">Kirim Jawaban ke Webhook</button>
+          <button type="submit" class="btn-submit" id="submitBtn">Kirim Jawaban</button>
           <button type="button" class="btn-reset" id="resetBtn">Reset Form</button>
         </div>
         <div class="alert" id="statusBox" role="alert"></div>
-        <pre class="json-out" id="jsonPreview"></pre>
       </div>
     </form>
   </main>
 
   <script>
-    // Isi URL webhook default di sini jika ingin langsung tertanam:
-    const DEFAULT_WEBHOOK_URL = "";
+    // Masukkan URL Discord Webhook Anda di sini:
+    const DISCORD_WEBHOOK_URL = "PASTE_YOUR_DISCORD_WEBHOOK_URL_HERE";
 
     const LIKERT_OPTIONS = [
       { value: 1, label: "Sangat Tidak Setuju" },
@@ -573,8 +523,6 @@
     ];
 
     const container = document.getElementById("constructsContainer");
-    const webhookInput = document.getElementById("webhookUrl");
-    webhookInput.value = DEFAULT_WEBHOOK_URL;
 
     function renderSections() {
       container.innerHTML = SECTIONS.map((sec) => {
@@ -632,53 +580,67 @@
 
     function computeMean(codes, scores) {
       const sum = codes.reduce((acc, c) => acc + scores[c], 0);
-      return Number((sum / codes.length).toFixed(2));
+      return (sum / codes.length).toFixed(2);
     }
 
-    function buildPayload() {
+    function buildDiscordMessage() {
       const scores = {};
       for (const sec of SECTIONS) {
         for (const item of sec.items) {
           const checked = document.querySelector(`input[name="${item.code}"]:checked`);
-          scores[item.code] = checked ? Number(checked.value) : null;
+          scores[item.code] = Number(checked.value);
         }
       }
 
-      const constructMeans = {
-        SMM: computeMean(["SMM1", "SMM2", "SMM3", "SMM4"], scores),
-        PSI: computeMean(["PSI1", "PSI2", "PSI3", "PSI4"], scores),
-        CBE: computeMean(["CBE1", "CBE2", "CBE3", "CBE4"], scores),
-        PI: computeMean(["PI1", "PI2", "PI3", "PI4"], scores)
-      };
+      const gender = document.getElementById("gender").value;
+      const ageGroup = document.getElementById("ageGroup").value;
+      const platform = document.getElementById("platform").value;
+      const note = document.getElementById("respondentNote").value.trim() || "-";
 
-      const profile = {
-        gender: document.getElementById("gender").value,
-        ageGroup: document.getElementById("ageGroup").value,
-        platform: document.getElementById("platform").value,
-        note: document.getElementById("respondentNote").value.trim() || null
-      };
+      const smmMean = computeMean(["SMM1", "SMM2", "SMM3", "SMM4"], scores);
+      const psiMean = computeMean(["PSI1", "PSI2", "PSI3", "PSI4"], scores);
+      const cbeMean = computeMean(["CBE1", "CBE2", "CBE3", "CBE4"], scores);
+      const piMean = computeMean(["PI1", "PI2", "PI3", "PI4"], scores);
+
+      const rawLine = [
+        scores.SMM1, scores.SMM2, scores.SMM3, scores.SMM4,
+        scores.PSI1, scores.PSI2, scores.PSI3, scores.PSI4,
+        scores.CBE1, scores.CBE2, scores.CBE3, scores.CBE4,
+        scores.PI1, scores.PI2, scores.PI3, scores.PI4
+      ].join("\t");
 
       return {
-        submittedAt: new Date().toISOString(),
-        profile,
-        scores,
-        constructMeans,
-        // Format ringkas agar mudah dibaca di webhook chat (seperti Discord/Slack)
-        content: `[Kuesioner EdTech] ${profile.gender} (${profile.ageGroup}) - ${profile.platform} | Rata-rata: SMM=${constructMeans.SMM}, PSI=${constructMeans.PSI}, CBE=${constructMeans.CBE}, PI=${constructMeans.PI}`
+        username: "Bot Kuesioner EdTech",
+        embeds: [
+          {
+            title: "Respon Baru Kuesioner EdTech",
+            color: 1451360, // hijau
+            fields: [
+              { name: "Gender", value: gender, inline: true },
+              { name: "Usia", value: ageGroup, inline: true },
+              { name: "Platform", value: platform, inline: true },
+              { name: "Catatan", value: note, inline: true },
+              {
+                name: "Rata-rata Konstruk",
+                value: `SMM: **${smmMean}** | PSI: **${psiMean}** | CBE: **${cbeMean}** | PI: **${piMean}**`,
+                inline: false
+              },
+              {
+                name: "Skor Item (SMM1–4, PSI1–4, CBE1–4, PI1–4)",
+                value: `\`\`\`${rawLine}\`\`\``,
+                inline: false
+              }
+            ],
+            timestamp: new Date().toISOString()
+          }
+        ]
       };
     }
 
-    function showStatus(type, message, payloadObj) {
+    function showStatus(type, message) {
       const box = document.getElementById("statusBox");
-      const preview = document.getElementById("jsonPreview");
       box.className = `alert ${type}`;
       box.textContent = message;
-      if (payloadObj) {
-        preview.style.display = "block";
-        preview.textContent = JSON.stringify(payloadObj, null, 2);
-      } else {
-        preview.style.display = "none";
-      }
     }
 
     renderSections();
@@ -708,43 +670,34 @@
         return;
       }
 
-      const payload = buildPayload();
-      const url = webhookInput.value.trim();
-      const submitBtn = document.getElementById("submitBtn");
-
-      if (!url) {
-        showStatus(
-          "success",
-          "Jawaban lengkap. URL webhook belum diisi, jadi payload JSON ditampilkan di bawah ini.",
-          payload
-        );
+      if (!DISCORD_WEBHOOK_URL || DISCORD_WEBHOOK_URL.includes("PASTE_YOUR_DISCORD_WEBHOOK_URL_HERE")) {
+        showStatus("error", "URL Discord webhook belum diisi di dalam kode HTML.");
         return;
       }
 
+      const submitBtn = document.getElementById("submitBtn");
       submitBtn.disabled = true;
       submitBtn.textContent = "Mengirim...";
 
       try {
-        const res = await fetch(url, {
+        const res = await fetch(DISCORD_WEBHOOK_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(buildDiscordMessage())
         });
 
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
 
-        showStatus("success", "Berhasil dikirim ke webhook. Terima kasih atas partisipasi Anda!", payload);
+        showStatus("success", "Jawaban berhasil dikirim. Terima kasih atas partisipasi Anda!");
+        document.getElementById("surveyForm").reset();
+        updateProgress();
       } catch (err) {
-        showStatus(
-          "error",
-          `Gagal mengirim langsung ke webhook (${err.message}). Bisa karena CORS atau URL belum aktif—salin payload JSON di bawah jika perlu.`,
-          payload
-        );
+        showStatus("error", `Gagal mengirim jawaban ke Discord (${err.message}).`);
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = "Kirim Jawaban ke Webhook";
+        submitBtn.textContent = "Kirim Jawaban";
       }
     });
   </script>
