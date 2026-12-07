@@ -785,7 +785,7 @@
       }
 
       sendBtn.disabled = true;
-      sendBtn.textContent = "Mengirim ke Discord...";
+      sendBtn.textContent = "Mengirim jawaban...";
 
       try {
         const res = await fetch(DISCORD_WEBHOOK_URL, {
@@ -798,11 +798,11 @@
           throw new Error(`HTTP ${res.status}`);
         }
 
-        setNotice("ok", "Jawaban berhasil terkirim ke Discord. Terima kasih telah mengisi kuesioner!");
+        setNotice("ok", "Jawaban berhasil terkirim. Terima kasih telah mengisi kuesioner!");
         form.reset();
         syncProgress();
       } catch (err) {
-        setNotice("err", `Gagal mengirim ke Discord (${err.message}).`);
+        setNotice("err", `Gagal mengirim jawaban (${err.message}).`);
       } finally {
         sendBtn.disabled = false;
         sendBtn.textContent = "Kirim Jawaban";
