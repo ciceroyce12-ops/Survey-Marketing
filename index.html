@@ -531,6 +531,16 @@
             </select>
           </div>
           <div class="field">
+            <label class="q-label" for="lastEducation">Pendidikan Terakhir / Status Saat Ini *</label>
+            <select id="lastEducation" name="lastEducation" required>
+              <option value="">-- Pilih Pendidikan / Status --</option>
+              <option value="High School Student (SMA/SMK/MA)">Pelajar SMA/SMK/MA (Sederajat)</option>
+              <option value="University Undergraduate (Mahasiswa)">Mahasiswa S1 / Sedang Kuliah</option>
+              <option value="Parent / Guardian">Orang Tua / Wali</option>
+              <option value="Others / Fresh Graduate">Lulusan Baru / Lainnya</option>
+            </select>
+          </div>
+          <div class="field">
             <label class="q-label" for="platform">Platform EdTech Utama yang Diikuti *</label>
             <select id="platform" name="platform" required>
               <option value="">-- Pilih Platform --</option>
@@ -540,7 +550,7 @@
               <option value="Lainnya">Lainnya</option>
             </select>
           </div>
-          <div class="field">
+          <div class="field" style="grid-column: 1 / -1;">
             <label class="q-label" for="note">Inisial / Kota (Opsional)</label>
             <input type="text" id="note" name="note" placeholder="Contoh: A - Yogyakarta" />
           </div>
@@ -700,6 +710,7 @@
 
       const gender = document.getElementById("gender").value;
       const ageGroup = document.getElementById("ageGroup").value;
+      const lastEducation = document.getElementById("lastEducation").value;
       const platform = document.getElementById("platform").value;
       const note = document.getElementById("note").value.trim() || "-";
 
@@ -724,6 +735,7 @@
             fields: [
               { name: "Gender", value: gender, inline: true },
               { name: "Usia", value: ageGroup, inline: true },
+              { name: "Pendidikan / Status", value: lastEducation, inline: true },
               { name: "Platform", value: platform, inline: true },
               { name: "Catatan", value: note, inline: true },
               {
@@ -758,11 +770,12 @@
 
       const gender = document.getElementById("gender").value;
       const ageGroup = document.getElementById("ageGroup").value;
+      const lastEducation = document.getElementById("lastEducation").value;
       const platform = document.getElementById("platform").value;
       const missing = allItemCodes().filter((code) => !form.querySelector(`input[name="${code}"]:checked`));
 
-      if (!gender || !ageGroup || !platform) {
-        setNotice("err", "Silakan lengkapi profil responden (Jenis Kelamin, Usia, dan Platform) terlebih dahulu.");
+      if (!gender || !ageGroup || !lastEducation || !platform) {
+        setNotice("err", "Silakan lengkapi profil responden (Jenis Kelamin, Usia, Pendidikan/Status, dan Platform) terlebih dahulu.");
         return;
       }
 
