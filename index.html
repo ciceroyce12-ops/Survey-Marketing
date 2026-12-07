@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuesioner Riset Bimbingan Belajar EdTech</title>
+  <style>
+    :root {
+      --red: #d92d20;
+      --red-dark: #b42318;
+      --red-soft: #fef3f2;
+      --yellow: #f7b500;
+      --yellow-soft: #fffbeb;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --green-soft: #f0fdf4;
+      --white: #ffffff;
+      --bg: #f8fafc;
+      --ink: #111827;
+      --muted: #4b5563;
+      --border: #e5e7eb;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(17, 24, 39, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .topbar {
+      background: var(--white);
+      border-bottom: 4px solid var(--green);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot.red { background: var(--red); }
+    .dot.yellow { background: var(--yellow); }
+    .dot.green { background: var(--green); }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 180px;
+      max-width: 300px;
+    }
+
+    .progress-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+
+    .progress-track {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--red), var(--yellow), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 24px auto 56px;
+      padding: 0 16px;
+    }
+
+    .hero {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-top: 6px solid var(--red);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .pill.red { background: var(--red-soft); color: var(--red-dark); border: 1px solid #fecaca; }
+    .pill.yellow { background: var(--yellow-soft); color: #92400e; border: 1px solid #fde68a; }
+    .pill.green { background: var(--green-soft); color: var(--green-dark); border: 1px solid #bbf7d0; }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--yellow);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .code-tag {
+      background: var(--yellow);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .card, .hero {
+        padding: 16px;
+      }
+    }
+
+    .field label.lbl {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"], input[type="url"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: var(--white);
+      color: var(--ink);
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+
+    .item-row {
+      padding: 14px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .item-row:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .item-text {
+      font-size: 0.96rem;
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .item-code {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red-dark);
+      background: var(--red-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+
+    .likert-group {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .likert-group {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+    }
+
+    .likert-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .likert-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 9px 6px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 10px;
+      cursor: pointer;
+      background: var(--white);
+      transition: all 0.15s ease;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      min-height: 52px;
+    }
+
+    @media (max-width: 640px) {
+      .likert-btn {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 10px;
+        min-height: 44px;
+        padding: 9px 12px;
+        text-align: left;
+      }
+    }
+
+    .likert-num {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .likert-btn:hover {
+      border-color: var(--yellow);
+      background: var(--yellow-soft);
+    }
+
+    .likert-option input:checked + .likert-btn {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green-dark);
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2);
+    }
+
+    .likert-option input:checked + .likert-btn .likert-num {
+      color: var(--green-dark);
+    }
+
+    .webhook-box {
+      background: var(--yellow-soft);
+      border: 1.5px solid var(--yellow);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .webhook-box summary {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .webhook-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-submit {
+      background: var(--green);
+      color: var(--white);
+      border: none;
+      border-radius: 12px;
+      padding: 14px 26px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+      min-width: 220px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--green-dark);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-reset {
+      background: var(--white);
+      color: var(--red-dark);
+      border: 1.5px solid var(--red);
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: var(--red-soft);
+    }
+
+    .alert {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      display: none;
+    }
+
+    .alert.error {
+      display: block;
+      background: var(--red-soft);
+      color: var(--red-dark);
+      border: 1.5px solid var(--red);
+    }
+
+    .alert.success {
+      display: block;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1.5px solid var(--green);
+    }
+
+    pre.json-out {
+      margin-top: 12px;
+      background: #111827;
+      color: #f9fafb;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      max-height: 260px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-badges">
+        <span class="dot red" aria-hidden="true"></span>
+        <span class="dot yellow" aria-hidden="true"></span>
+        <span class="dot green" aria-hidden="true"></span>
+        <strong style="font-size: 0.9rem;">Kuesioner EdTech</strong>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Kelengkapan Jawaban</span>
+          <span id="progressText">0 / 16</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill-row">
+        <span class="pill red">Skala Likert 1–5</span>
+        <span class="pill yellow">± 5 Menit</span>
+        <span class="pill green">Riset Akademik</span>
+      </div>
+      <h1>Survei Pemasaran Media Sosial, Interaksi Parasosial, Keterlibatan Merek &amp; Niat Berlangganan EdTech</h1>
+      <p class="subtitle">
+        Mohon pilih jawaban yang paling sesuai dengan pengalaman Anda mengikuti konten media sosial layanan bimbingan belajar EdTech (seperti Ruangguru, Pahamify, Quipper, atau platform sejenis).
+      </p>
+    </section>
+
+    <details class="webhook-box">
+      <summary>Pengaturan Webhook (Klik untuk mengatur URL tujuan pengiriman data)</summary>
+      <div style="margin-top: 10px;">
+        <label for="webhookUrl" style="display:block; font-size:0.85rem; font-weight:700; margin-bottom:4px;">
+          Webhook URL (Discord / Slack / n8n / Make / Endpoint JSON)
+        </label>
+        <input
+          type="url"
+          id="webhookUrl"
+          placeholder="https://hooks.slack.com/services/... atau https://discord.com/api/webhooks/..."
+        />
+        <div class="webhook-note">
+          Data dikirim via <code>POST</code> (JSON). Jika URL dikosongkan atau endpoint memblokir CORS di browser, hasil JSON tetap ditampilkan agar mudah disalin atau dikirim ulang.
+        </div>
+      </div>
+    </details>
+
+    <form id="surveyForm" novalidate>
+      <section class="card">
+        <div class="section-head">
+          <h2 class="section-title">Profil Singkat Responden</h2>
+          <span class="code-tag">PROFIL</span>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="lbl" for="gender">Jenis Kelamin *</label>
+            <select id="gender" name="gender" required>
+              <option value="">-- Pilih --</option>
+              <option value="Male">Laki-laki</option>
+              <option value="Female">Perempuan</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl" for="ageGroup">Kelompok Usia *</label>
+            <select id="ageGroup" name="ageGroup" required>
+              <option value="">-- Pilih --</option>
+              <option value="15-18">15–18 tahun (Pelajar SMA/SMK/MA)</option>
+              <option value="19-24">19–24 tahun (Mahasiswa S1)</option>
+              <option value="25-34">25–34 tahun</option>
+              <option value="35-50">35–50 tahun (Orang Tua / Wali)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl" for="platform">Platform EdTech Utama yang Diikuti *</label>
+            <select id="platform" name="platform" required>
+              <option value="">-- Pilih --</option>
+              <option value="Ruangguru">Ruangguru</option>
+              <option value="Pahamify">Pahamify</option>
+              <option value="Quipper">Quipper</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="lbl" for="respondentNote">Inisial / Catatan (Opsional)</label>
+            <input type="text" id="respondentNote" name="respondentNote" placeholder="Contoh: R - Solo" />
+          </div>
+        </div>
+      </section>
+
+      <div id="constructsContainer"></div>
+
+      <div class="card">
+        <div class="actions">
+          <button type="submit" class="btn-submit" id="submitBtn">Kirim Jawaban ke Webhook</button>
+          <button type="button" class="btn-reset" id="resetBtn">Reset Form</button>
+        </div>
+        <div class="alert" id="statusBox" role="alert"></div>
+        <pre class="json-out" id="jsonPreview"></pre>
+      </div>
+    </form>
+  </main>
+
+  <script>
+    // Isi URL webhook default di sini jika ingin langsung tertanam:
+    const DEFAULT_WEBHOOK_URL = "";
+
+    const LIKERT_OPTIONS = [
+      { value: 1, label: "Sangat Tidak Setuju" },
+      { value: 2, label: "Tidak Setuju" },
+      { value: 3, label: "Netral" },
+      { value: 4, label: "Setuju" },
+      { value: 5, label: "Sangat Setuju" }
+    ];
+
+    const SECTIONS = [
+      {
+        title: "Social Media Marketing",
+        code: "SMM",
+        items: [
+          { code: "SMM1", text: "Kegiatan pemasaran konten-konten media sosial merek bimbingan belajar menyenangkan." },
+          { code: "SMM2", text: "Kegiatan pemasaran media sosial konten-konten merek bimbingan belajar trendy." },
+          { code: "SMM3", text: "Kegiatan pemasaran media sosial konten-konten merek-merek bimbingan belajar tersebut dapat disesuaikan dengan kebutuhan saya." },
+          { code: "SMM4", text: "Kegiatan pemasaran media sosial konten-konten merek-merek bimbingan belajar interaktif." }
+        ]
+      },
+      {
+        title: "Parasocial Interaction",
+        code: "PSI",
+        items: [
+          { code: "PSI1", text: "Tutor EdTech tersebut membuat saya merasa nyaman, seolah-olah saya sedang berinteraksi dengan teman dekat." },
+          { code: "PSI2", text: "Saya sangat menantikan untuk menonton video pembelajaran atau siaran langsung dari tutor ini." },
+          { code: "PSI3", text: "Saya merasa memiliki ikatan personal yang kuat dengan tutor tersebut, walaupun kami belum pernah bertatap muka secara langsung." },
+          { code: "PSI4", text: "Saya berempati dengan tutor tersebut ketika mereka membagikan tantangan, pendapat, atau cerita pribadi mereka selama pelajaran." }
+        ]
+      },
+      {
+        title: "Consumer Brand Engagement",
+        code: "CBE",
+        items: [
+          { code: "CBE1", text: "Saya merasa koneksi emosional yang kuat dengan konten-konten merek bimbingan belajar pilihan saya." },
+          { code: "CBE2", text: "Saya bangga menjadi bagian dari merek-merek bimbingan belajar pilihan saya." },
+          { code: "CBE3", text: "Saya secara aktif mencari informasi tentang merek-merek bimbingan belajar pilihan saya." },
+          { code: "CBE4", text: "Saya secara teratur membagikan pengalaman saya dengan merek bimbingan belajar pilihan saya." }
+        ]
+      },
+      {
+        title: "Purchase Intention",
+        code: "PI",
+        items: [
+          { code: "PI1", text: "Saya akan menggunakan merek-merek bimbingan belajar jika melihatnya." },
+          { code: "PI2", text: "Saya akan mempertimbangkan merek-merek bimbingan belajar jika ingin menggunakannya." },
+          { code: "PI3", text: "Saya ingin mencoba merek-merek bimbingan belajar." },
+          { code: "PI4", text: "Saya pasti akan membeli/menggunakan merek-merek bimbingan belajar tersebut." }
+        ]
+      }
+    ];
+
+    const container = document.getElementById("constructsContainer");
+    const webhookInput = document.getElementById("webhookUrl");
+    webhookInput.value = DEFAULT_WEBHOOK_URL;
+
+    function renderSections() {
+      container.innerHTML = SECTIONS.map((sec) => {
+        const rows = sec.items.map((item) => {
+          const radios = LIKERT_OPTIONS.map((opt) => {
+            const inputId = `${item.code}_${opt.value}`;
+            return `
+              <label class="likert-option">
+                <input type="radio" id="${inputId}" name="${item.code}" value="${opt.value}" required />
+                <span class="likert-btn">
+                  <span class="likert-num">${opt.value}</span>
+                  <span>${opt.label}</span>
+                </span>
+              </label>
+            `;
+          }).join("");
+
+          return `
+            <div class="item-row">
+              <div class="item-text">
+                <span class="item-code">${item.code}</span>
+                ${item.text}
+              </div>
+              <div class="likert-group" role="radiogroup" aria-label="${item.code}">
+                ${radios}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        return `
+          <section class="card">
+            <div class="section-head">
+              <h2 class="section-title">${sec.title}</h2>
+              <span class="code-tag">${sec.code}</span>
+            </div>
+            ${rows}
+          </section>
+        `;
+      }).join("");
+    }
+
+    function updateProgress() {
+      const allCodes = SECTIONS.flatMap((s) => s.items.map((i) => i.code));
+      let answered = 0;
+      for (const code of allCodes) {
+        if (document.querySelector(`input[name="${code}"]:checked`)) {
+          answered++;
+        }
+      }
+      const pct = Math.round((answered / allCodes.length) * 100);
+      document.getElementById("progressText").textContent = `${answered} / ${allCodes.length}`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function computeMean(codes, scores) {
+      const sum = codes.reduce((acc, c) => acc + scores[c], 0);
+      return Number((sum / codes.length).toFixed(2));
+    }
+
+    function buildPayload() {
+      const scores = {};
+      for (const sec of SECTIONS) {
+        for (const item of sec.items) {
+          const checked = document.querySelector(`input[name="${item.code}"]:checked`);
+          scores[item.code] = checked ? Number(checked.value) : null;
+        }
+      }
+
+      const constructMeans = {
+        SMM: computeMean(["SMM1", "SMM2", "SMM3", "SMM4"], scores),
+        PSI: computeMean(["PSI1", "PSI2", "PSI3", "PSI4"], scores),
+        CBE: computeMean(["CBE1", "CBE2", "CBE3", "CBE4"], scores),
+        PI: computeMean(["PI1", "PI2", "PI3", "PI4"], scores)
+      };
+
+      const profile = {
+        gender: document.getElementById("gender").value,
+        ageGroup: document.getElementById("ageGroup").value,
+        platform: document.getElementById("platform").value,
+        note: document.getElementById("respondentNote").value.trim() || null
+      };
+
+      return {
+        submittedAt: new Date().toISOString(),
+        profile,
+        scores,
+        constructMeans,
+        // Format ringkas agar mudah dibaca di webhook chat (seperti Discord/Slack)
+        content: `[Kuesioner EdTech] ${profile.gender} (${profile.ageGroup}) - ${profile.platform} | Rata-rata: SMM=${constructMeans.SMM}, PSI=${constructMeans.PSI}, CBE=${constructMeans.CBE}, PI=${constructMeans.PI}`
+      };
+    }
+
+    function showStatus(type, message, payloadObj) {
+      const box = document.getElementById("statusBox");
+      const preview = document.getElementById("jsonPreview");
+      box.className = `alert ${type}`;
+      box.textContent = message;
+      if (payloadObj) {
+        preview.style.display = "block";
+        preview.textContent = JSON.stringify(payloadObj, null, 2);
+      } else {
+        preview.style.display = "none";
+      }
+    }
+
+    renderSections();
+    document.getElementById("surveyForm").addEventListener("change", updateProgress);
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("surveyForm").reset();
+      updateProgress();
+      showStatus("", "");
+    });
+
+    document.getElementById("surveyForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      updateProgress();
+
+      const gender = document.getElementById("gender").value;
+      const ageGroup = document.getElementById("ageGroup").value;
+      const platform = document.getElementById("platform").value;
+      const allCodes = SECTIONS.flatMap((s) => s.items.map((i) => i.code));
+      const missing = allCodes.filter((c) => !document.querySelector(`input[name="${c}"]:checked`));
+
+      if (!gender || !ageGroup || !platform || missing.length > 0) {
+        const msg = missing.length > 0
+          ? `Masih ada ${missing.length} pernyataan yang belum dijawab (${missing.join(", ")}).`
+          : "Mohon lengkapi profil singkat responden terlebih dahulu.";
+        showStatus("error", msg);
+        return;
+      }
+
+      const payload = buildPayload();
+      const url = webhookInput.value.trim();
+      const submitBtn = document.getElementById("submitBtn");
+
+      if (!url) {
+        showStatus(
+          "success",
+          "Jawaban lengkap. URL webhook belum diisi, jadi payload JSON ditampilkan di bawah ini.",
+          payload
+        );
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Mengirim...";
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        showStatus("success", "Berhasil dikirim ke webhook. Terima kasih atas partisipasi Anda!", payload);
+      } catch (err) {
+        showStatus(
+          "error",
+          `Gagal mengirim langsung ke webhook (${err.message}). Bisa karena CORS atau URL belum aktif—salin payload JSON di bawah jika perlu.`,
+          payload
+        );
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Kirim Jawaban ke Webhook";
+      }
+    });
+  </script>
+</body>
+</html>
